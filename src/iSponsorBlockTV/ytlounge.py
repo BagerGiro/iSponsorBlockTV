@@ -164,8 +164,14 @@ class YtLoungeApi(pyytlounge.YtLoungeApi):
     # Mute or unmute the device (if the device already is in the desired state, nothing happens)
     # mute: True to mute, False to unmute
     # override: If True, the command is sent even if the device already is in the desired state
-    # TODO: Only works if the device is subscribed to the lounge
     async def mute(self, mute: bool, override: bool = False) -> None:
+        # Check if device is subscribed to the lounge
+        if not self._sid:
+            self.logger.warning(
+                "Cannot mute/unmute: device is not subscribed to the lounge"
+            )
+            return
+
         if mute:
             mute_str = "true"
         else:
